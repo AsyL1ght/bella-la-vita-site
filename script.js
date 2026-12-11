@@ -131,8 +131,10 @@
     if (!dateStrip) return;
     dateStrip.innerHTML = "";
     const today = new Date();
+    const nowMin = today.getHours() * 60 + today.getMinutes();
+    const startOffset = nowMin >= CLOSE_MIN - 90 ? 1 : 0;
     for (let i = 0; i < 14; i++) {
-      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + startOffset + i);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "date-chip" + (i === 0 ? " is-active" : "");
