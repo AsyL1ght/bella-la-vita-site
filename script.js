@@ -29,6 +29,33 @@
     });
   }
 
+  /* ---------- theme toggle ---------- */
+  const themeToggle = document.getElementById("themeToggle");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const root = document.documentElement;
+
+  function syncThemeUI(theme) {
+    const dark = theme === "dark";
+    if (themeMeta) themeMeta.content = dark ? "#12100f" : "#f7f1e7";
+    if (themeToggle) {
+      themeToggle.setAttribute("aria-pressed", String(dark));
+      themeToggle.setAttribute("aria-label", dark ? "Включить светлую тему" : "Включить тёмную тему");
+    }
+  }
+
+  syncThemeUI(root.dataset.theme || "light");
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      syncThemeUI(next);
+      try {
+        localStorage.setItem("blv-theme", next);
+      } catch (e) { /* приватный режим — просто не сохраняем */ }
+    });
+  }
+
   /* ---------- reveal on scroll ---------- */
   const revealItems = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
