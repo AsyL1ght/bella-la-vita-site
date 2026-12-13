@@ -990,6 +990,20 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
   .footer-bottom { flex-direction: column; }
 }
 
+@media (max-width: 480px) {
+  .site-header { padding: 12px 0; }
+  .site-header.scrolled { padding: 8px 0; }
+  .header-inner { gap: 10px; }
+  .logo { gap: 10px; min-width: 0; }
+  .logo-mark { width: 36px; height: 36px; font-size: 0.72rem; }
+  .logo-name { font-size: 1.12rem; white-space: nowrap; }
+  .logo-sub { display: none; }
+  .header-actions { gap: 8px; }
+  .theme-toggle,
+  .burger { width: 36px; height: 36px; }
+  .theme-toggle svg { width: 16px; height: 16px; }
+}
+
 /* =========================================================
    Dark theme
    ========================================================= */
@@ -1004,7 +1018,6 @@ html[data-theme="dark"] {
 html[data-theme="dark"] body {
   background: #12100f;
   color: var(--text);
-  transition: background-color .35s ease, color .35s ease;
 }
 
 html[data-theme="dark"] .site-header.scrolled {
@@ -1101,6 +1114,42 @@ html[data-theme="dark"] .burger span { background: var(--text); }
 @media (max-width: 860px) {
   html[data-theme="dark"] .nav { background: #12100f; }
   html[data-theme="dark"] .nav-cta { background: var(--gold); color: #14100f !important; }
+}
+
+/* ---------- theme switch animation ---------- */
+
+/* View Transitions: раскрывающийся круг из кнопки переключения */
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(root),
+::view-transition-image-pair(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+/* Fallback для браузеров без View Transitions */
+html.theme-anim,
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition:
+    background-color .45s ease,
+    color .45s ease,
+    border-color .45s ease,
+    fill .45s ease,
+    stroke .45s ease,
+    box-shadow .45s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
+  html.theme-anim,
+  html.theme-anim *,
+  html.theme-anim *::before,
+  html.theme-anim *::after { transition: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

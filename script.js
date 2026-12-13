@@ -45,15 +45,74 @@
 
   syncThemeUI(root.dataset.theme || "light");
 
+  function setTheme(theme) {
+    root.dataset.theme = theme;
+    syncThemeUI(theme);
+    try {
+      localStorage.setItem("blv-theme", theme);
+    } catch (e) { /* приватный режим — просто не сохраняем */ }
+  }
+
+  let themeTransitionBusy = false;
+  let desiredTheme = root.dataset.theme || "light";
+
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
+    syncThemeUI(theme);
+    try {
+      localStorage.setItem("blv-theme", theme);
+    } catch (e) { /* приватный режим — просто не сохраняем */ }
+  }
+
+  function switchTheme() {
+    desiredTheme = root.dataset.theme === "dark" ? "light" : "dark";
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!reduceMotion && !themeTransitionBusy && typeof document.startViewTransition === "function" && themeToggle) {
+      themeTransitionBusy = true;
+      const rect = themeToggle.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+
+      // запас 1.3, чтобы круг точно перекрыл все углы экрана,
+      // включая полосы прокрутки и округления
+      const radius = Math.ceil(
+        Math.hypot(window.innerWidth, window.innerHeight) * 1.3
+      );
+
+      const transition = document.startViewTransition(() => applyTheme(desiredTheme));
+      transition.finished.finally(() => {
+        themeTransitionBusy = false;
+        // если за время анимации тему успели переключить ещё раз
+        if (root.dataset.theme !== desiredTheme) applyTheme(desiredTheme);
+      });
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${radius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 600,
+              easing: "cubic-bezier(.42, 0, 1, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        })
+        .catch(() => {});
+      return;
+    }
+
+    root.classList.add("theme-anim");
+    applyTheme(desiredTheme);
+    window.setTimeout(() => root.classList.remove("theme-anim"), 500);
+  }
+
   if (themeToggle) {
-    themeToggle.addEventListener("click", () => {
-      const next = root.dataset.theme === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      syncThemeUI(next);
-      try {
-        localStorage.setItem("blv-theme", next);
-      } catch (e) { /* приватный режим — просто не сохраняем */ }
-    });
+    themeToggle.addEventListener("click", switchTheme);
   }
 
   /* ---------- reveal on scroll ---------- */
